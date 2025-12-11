@@ -1,0 +1,69 @@
+@model FichajesApp.Models.InformeDiarioViewModel
+
+@{
+    Layout = "_Layout";
+    var empleados = ViewBag.Empleados as List<FichajesApp.Models.Empleado>;
+}
+
+<h2>Informe diario</h2>
+
+<form method="get" asp-action="InformeDiario" class="row g-3 mb-4">
+    <div class="col-md-4">
+        <label class="form-label">Empleado</label>
+        <select name="empleadoId" class="form-control">
+            @foreach (var e in empleados)
+            {
+                <option value="@e.EmpleadoId"
+                        selected="@(e.EmpleadoId == Model.EmpleadoId ? "selected" : null)">
+                    @($"{e.Nombre} {e.Apellidos}")
+                </option>
+            }
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">Fecha</label>
+        <input type="date"
+               name="fecha"
+               class="form-control"
+               value="@(Model.Fecha == DateTime.MinValue
+                        ? DateTime.Today.ToString("yyyy-MM-dd")
+                        : Model.Fecha.ToString("yyyy-MM-dd"))" />
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary">Ver informe</button>
+    </div>
+</form>
+
+@if (Model.PrimeraEntrada.HasValue || Model.UltimaSalida.HasValue)
+{
+    <table class="table table-bordered w-auto">
+        <tr>
+            <th>Empleado</th>
+            <td>@Model.NombreCompleto</td>
+        </tr>
+        <tr>
+            <th>Fecha</th>
+            <td>@Model.Fecha.ToShortDateString()</td>
+        </tr>
+        <tr>
+            <th>Primera entrada</th>
+            <td>@(Model.PrimeraEntrada?.ToString("HH:mm") ?? "-")</td>
+        </tr>
+        <tr>
+            <th>Última salida</th>
+            <td>@(Model.UltimaSalida?.ToString("HH:mm") ?? "-")</td>
+        </tr>
+        <tr>
+            <th>Total pausas</th>
+            <td>@($"{(int)Model.TiempoPausa.TotalHours:D2}:{Model.TiempoPausa.Minutes:D2}")</td>
+        </tr>
+        <tr>
+            <th>Total trabajado</th>
+            <td>@($"{(int)Model.TiempoTrabajo.TotalHours:D2}:{Model.TiempoTrabajo.Minutes:D2}")</td>
+        </tr>
+    </table>
+}
+else
+{
+    <p>No hay fichajes para los criterios seleccionados.</p>
+}

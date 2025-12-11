@@ -1,0 +1,53 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FichajesApp</title>
+    <script type="importmap"></script>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/FichajesApp.styles.css" asp-append-version="true" />
+</head>
+
+<body>
+    <div class="d-flex">
+        <!-- Sidebar -->
+        <nav id="sidebar" class="d-flex flex-column text-white"
+            style="width:240px; min-height:100vh; background:linear-gradient(180deg,#0d6efd,#001f3f);">
+            <div class="p-3 border-bottom border-light">
+                <h4 class="mb-0">Control Fichajes</h4>
+                <small class="text-white-50">Demo módulo</small>
+            </div>
+
+            <ul class="nav flex-column mt-3">
+                <li class="nav-item">
+                    <a class="nav-link text-white fw-semibold" asp-controller="Home" asp-action="Index">
+                        <span class="fw-semibold">Inicio</span>
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link text-white fw-semibold" asp-controller="Fichajes" asp-action="Index">
+                        Fichajes
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link text-white fw-semibold" asp-controller="Fichajes" asp-action="InformeDiario">
+                        Informe diario
+                    </a>
+            </ul>
+        </nav>
+
+
+        <!-- Contenido principal -->
+        <div class="flex-grow-1 p-4">
+            @RenderBody()
+        </div>
+    </div>
+
+    @RenderSection("Scripts", required: false)
+</body>
+
+</html>

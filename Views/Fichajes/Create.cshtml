@@ -1,0 +1,48 @@
+@model FichajesApp.Models.Fichaje
+
+@{
+    var empleados = ViewBag.Empleados as List<FichajesApp.Models.Empleado>;
+    var tipos = ViewBag.TiposEvento as List<FichajesApp.Models.TipoEventoJornada>;
+}
+
+<h2>Nuevo fichaje</h2>
+
+<form asp-action="Create" method="post">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="form-group mb-3">
+        <label asp-for="EmpleadoId"></label>
+        <select asp-for="EmpleadoId" class="form-control">
+            <option value="">-- Seleccione --</option>
+            @foreach (var e in empleados)
+            {
+                <option value="@e.EmpleadoId">@($"{e.Nombre} {e.Apellidos}")</option>
+            }
+        </select>
+        <span asp-validation-for="EmpleadoId" class="text-danger"></span>
+    </div>
+
+    <!-- Tipo de evento como botones -->
+    <div class="form-group mb-3">
+        <label>Tipo de evento</label>
+        <div class="btn-group d-flex" role="group">
+            @foreach (var t in tipos)
+            {
+                <input type="radio"
+                       class="btn-check"
+                       name="TipoEventoId"
+                       id="tipo_@t.TipoEventoId"
+                       value="@t.TipoEventoId"
+                       autocomplete="off" />
+                <label class="btn btn-outline-primary flex-fill" for="tipo_@t.TipoEventoId">
+                    @t.Codigo
+                </label>
+            }
+        </div>
+        <span asp-validation-for="TipoEventoId" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success mt-3">Fichar ahora</button>
+    <a asp-action="Index" class="btn btn-secondary mt-3">Volver</a>
+</form>
