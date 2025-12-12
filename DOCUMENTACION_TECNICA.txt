@@ -1,0 +1,297 @@
+================================================================================
+                    DOCUMENTACIÓN TÉCNICA DEL PROYECTO
+                          SISTEMA DE FICHAJES
+================================================================================
+
+INTRODUCCIÓN
+
+Este proyecto implementa un módulo sencillo de control horario y registro de 
+jornada pensado como prueba técnica y como base para un sistema conforme a la 
+normativa española.
+
+
+================================================================================
+1. TECNOLOGÍAS UTILIZADAS
+================================================================================
+
+PLATAFORMA:
+  • Aplicación web ASP.NET Core MVC ejecutada como monolito
+  • Adecuada para un alcance acotado
+  • Fácil de desplegar y mantener
+
+LENGUAJE Y HERRAMIENTAS:
+  • Lenguaje: C#
+  • SDK .NET (versión 9.0)
+  • Editor: Visual Studio Code
+  • CLI de .NET para crear proyecto, gestionar paquetes y ejecutar aplicación
+
+CAPA DE DATOS:
+  • ORM: Entity Framework Core
+  • Proveedor: SQL Server
+  • Funcionalidades: mapeo de modelo de dominio a base relacional,
+    facilita consultas, validaciones y reglas de negocio
+
+BASE DE DATOS:
+  • Motor: SQL Server Express
+  • Base: FichajesDB
+  • Tablas principales:
+    - Empleados
+    - TiposEventoJornada
+    - Fichajes
+  • Estructura que soporta registro de entradas, salidas y pausas
+
+INTERFAZ DE USUARIO:
+  • Vistas: Razor
+  • Layout compartido con sidebar de navegación
+  • Pantallas: Inicio, Fichajes, Informe diario
+  • Menú principal: fichaje, listado e informes
+
+
+================================================================================
+2. MODELO FUNCIONAL DEL MÓDULO
+================================================================================
+
+EMPLEADOS:
+  • Gestión básica de personas trabajadoras
+  • Datos de identificación:
+    - Nombre y Apellidos
+    - Identificador interno
+    - NIF
+    - Estado (Activo/Inactivo)
+    - Fecha de alta y baja
+  • Permite vincular cada registro horario a una persona concreta
+  • Integración con bases de datos de RRHH
+
+TIPOS DE EVENTO DE JORNADA:
+  • Catálogo de tipos de fichaje:
+    - Entrada
+    - Salida
+    - Inicio de pausa
+    - Fin de pausa
+  • Parametrización que permite:
+    - Distinguir entre tiempo de trabajo efectivo y pausas
+    - Flexibilidad para futuros tipos de eventos
+
+FICHAJES:
+  • Registro de cada evento con:
+    - Referencia al empleado
+    - Tipo de evento
+    - Marca temporal (fecha y hora exacta)
+  • Permite reconstruir la secuencia de jornada
+  • Genera históricos consultables
+  • Respaldado por base de datos segura
+
+
+VISTAS PRINCIPALES DEL MÓDULO:
+
+1. PANTALLA DE FICHAJE:
+   • Selección de empleado mediante lista/dropdown
+   • Selección de tipo de evento mediante botones
+   • Al confirmar, se registra la marca con hora actual del sistema
+   • Interfaz simple y accesible
+
+2. LISTADO DE FICHAJES:
+   • Tabla con empleado, tipo de evento y fecha/hora
+   • Ordenado por fecha descendente (más recientes primero)
+   • Pensada para revisión rápida y auditoría
+
+3. INFORME DIARIO:
+   • Selección de empleado y fecha
+   • Resumen con:
+     - Primera entrada del día
+     - Última salida del día
+     - Total de pausas
+     - Total de horas trabajadas
+   • Formato legible para RRHH
+
+
+================================================================================
+3. REGLAS DE NEGOCIO APLICADAS
+================================================================================
+
+TRANSICIONES DE EVENTOS POR EMPLEADO:
+
+Después de ENTRADA:
+  ✓ Permitido: Inicio de pausa
+  ✓ Permitido: Salida
+  ✗ No permitido: Entrada (evita duplicados)
+
+Después de INICIO DE PAUSA:
+  ✓ Permitido: Fin de pausa
+  ✗ No permitido: Entrada o Salida (debe finalizar pausa primero)
+
+Después de FIN DE PAUSA:
+  ✓ Permitido: Salida
+  ✓ Permitido: Inicio de pausa (pausas múltiples)
+  ✗ No permitido: Entrada (no se puede registrar sin finalizar pausa anterior)
+
+Después de SALIDA:
+  ✓ Permitido: Entrada (nueva jornada)
+  ✗ No permitido: Salida duplicada
+
+VALIDACIONES ESPECÍFICAS:
+  • Bloquea registrar fin de pausa si no existe inicio de pausa previo inmediato
+  • Evita secuencias imposibles que complicarían:
+    - Cálculo de jornada
+    - Cumplimiento normativo
+    - Auditoría de registros
+
+
+LÓGICA DE INFORME DIARIO:
+
+El sistema calcula:
+  1. Jornada total del día:
+     Diferencia entre primera entrada y última salida válidas
+
+  2. Suma de pausas:
+     Intervalos entre inicios y fines de pausa emparejados
+
+  3. Tiempo trabajado efectivo:
+     Jornada total menos pausas (en formato legible)
+
+
+================================================================================
+4. RELACIÓN CON LA NORMATIVA ESPAÑOLA DE REGISTRO DE JORNADA
+================================================================================
+
+REQUISITOS LEGALES:
+
+La normativa española establece que todas las empresas deben:
+  • Llevar un REGISTRO DIARIO de la jornada de cada persona trabajadora
+  • Indicar la hora concreta de inicio y fin de jornada
+  • Conservar los registros AL MENOS 4 AÑOS
+  • Poner a disposición inmediata de:
+    - Inspección de Trabajo
+    - El propio trabajador
+    - Su representación legal
+
+
+CÓMO ESTE MÓDULO ABORDA LOS REQUISITOS:
+
+1. CONTENIDO MÍNIMO DEL REGISTRO:
+   • Por cada persona y día se almacenan eventos con fecha y hora exactas
+   • Permite distinguir:
+     - Entrada y salida de jornada
+     - Pausas
+     - Tiempo efectivo vs. descanso
+   • Información suficiente para reconstruir el horario de trabajo
+
+2. INFORME DIARIO LEGIBLE:
+   • Genera resumen diario por empleado
+   • Datos clave incluidos:
+     - Primera entrada
+     - Última salida
+     - Total de pausas
+     - Total trabajado
+   • Formato en línea con plantillas recomendadas
+   • Facilita revisión interna y externa
+
+3. FIABILIDAD DEL REGISTRO:
+   • Reglas de negocio garantizan registro coherente y objetivo
+   • Evita duplicidades
+   • Evita secuencias de fichaje incompatibles
+   • Refuerza validez del sistema ante revisiones:
+     - Internas
+     - Externas (Inspección de Trabajo)
+
+
+LIMITACIONES ACTUALES (PROTOTIPO TÉCNICO):
+
+Este es un prototipo técnico. Las siguientes exigencias de entorno productivo 
+aún no están cubiertas, pero se han identificado como líneas claras de 
+evolución:
+
+  □ Autenticación robusta (login/roles)
+  □ Trazabilidad detallada de cambios (quién, cuándo, qué cambió)
+  □ Exportación oficial de registros (PDF, Excel)
+  □ Políticas de retención de 4 años con enfoque RGPD
+  □ Auditoría de modificaciones/anulaciones
+  □ Cumplimiento de no-manipulabilidad normativa
+
+FLEXIBILIDAD ARQUITECTÓNICA:
+
+La arquitectura actual permite incorporar estas capas sin rediseñar el núcleo:
+  • Monolito escalable
+  • Esquema de datos flexible
+  • Entity Framework Core facilita migraciones
+  • Diseño modular de vistas y controladores
+
+
+================================================================================
+5. POSIBLES EXTENSIONES FUTURAS
+================================================================================
+
+El diseño actual está pensado para crecer hacia un sistema de control horario 
+completo. Líneas de extensión recomendadas:
+
+AUTENTICACIÓN Y AUTORIZACIÓN:
+  • Implementar login para garantizar identidad en fichaje
+  • Definir roles:
+    - Empleado (puede fichar)
+    - Supervisor (revisa su equipo)
+    - RRHH (acceso total, informes)
+  • Auditar quién realiza cada fichaje
+
+AUDITORÍA Y VERSIONADO:
+  • Registrar quién crea, modifica o anula un fichaje
+  • Timestamp de cada operación
+  • Histórico de cambios
+  • Refuerza "no-manipulabilidad" exigida por normativa
+
+INFORMES AVANZADOS:
+  • Informes mensuales por empleado
+  • Informes globales de empresa
+  • Exportables a PDF/Excel
+  • Listos para:
+    - Inspecciones
+    - Firma periódica de trabajadores
+    - Auditoría
+
+PARAMETRIZACIÓN DE JORNADA:
+  • Configurar jornada teórica (ej: 8 horas/día)
+  • Detectar rápidamente:
+    - Jornadas incompletas
+    - Excesos de horas
+    - Posibles incumplimientos
+  • Alertas para RRHH
+
+INTEGRACIÓN CON OTROS SISTEMAS:
+  • Exportación a nómina
+  • Integración con control de acceso (tarjeta/huella)
+  • Sincronización con calendarios de RRHH
+  • API para sistemas externos
+
+MEJORAS DE SEGURIDAD:
+  • Criptografía de datos sensibles
+  • Backups automáticos
+  • Replicación de base de datos
+  • Política GDPR/RGPD completa
+
+INTERFAZ DE USUARIO:
+  • Dashboard ejecutivo de asistencia
+  • Visualización de tendencias
+  • Calendario interactivo
+  • Notificaciones en tiempo real
+
+
+================================================================================
+CONCLUSIÓN
+================================================================================
+
+Este módulo demuestra:
+
+✓ Dominio de la pila tecnológica ASP.NET Core
+✓ Conocimiento práctico de requisitos normativa española
+✓ Diseño modular y escalable
+✓ Buenas prácticas de desarrollo web
+✓ Comprensión de reglas de negocio complejas
+✓ Base sólida para evolucionar a sistema completo
+
+Ofrece una solución sencilla pero robusta de control horario que:
+  • Cumple requisitos legales fundamentales
+  • Facilita gestión de RRHH
+  • Mejora transparencia y control
+  • Escala a necesidades empresariales mayores
+  • Está lista para auditoría y cumplimiento normativo
+
+================================================================================
